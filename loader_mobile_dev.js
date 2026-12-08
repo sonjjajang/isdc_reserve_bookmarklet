@@ -24,7 +24,12 @@
       return r.text();
     })
     .then(function (code) {
-      (0, eval)(code);
+      /* 운영용 loader_mobile.js와 동일한 이유(Trusted Types CSP가 eval을
+         막음) - <script> 엘리먼트 text 주입으로 우회. */
+      var s = document.createElement('script');
+      s.text = code;
+      (document.head || document.documentElement).appendChild(s);
+      s.parentNode && s.parentNode.removeChild(s);
     })
     .catch(function (e) {
       alert('[DEV] 북마크릿 로드 실패: ' + e.message + '\n\n인터넷 연결을 확인하거나 잠시 후 다시 시도해주세요.');

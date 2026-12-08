@@ -29,7 +29,16 @@
       return r.text();
     })
     .then(function (code) {
-      (0, eval)(code);
+      /* (0, eval)(code)는 사이트가 Trusted Types CSP(require-trusted-types-for
+         'script')를 걸면 "Refused to evaluate a string as JavaScript..."로
+         막힌다(2026-12 사이트 개편으로 실측 확인 - 모바일에서만 재현됨, PC
+         북마크릿은 애초에 eval 없이 전체 코드를 직접 담고 있어 영향 없음).
+         <script> 엘리먼트의 text에 코드를 담아 주입하는 방식은 Trusted Types가
+         막는 대상(innerHTML/eval류)이 아니라서 우회 없이도 통과한다. */
+      var s = document.createElement('script');
+      s.text = code;
+      (document.head || document.documentElement).appendChild(s);
+      s.parentNode && s.parentNode.removeChild(s);
     })
     .catch(function (e) {
       alert('북마크릿 로드 실패: ' + e.message + '\n\n인터넷 연결을 확인하거나 잠시 후 다시 시도해주세요.');
